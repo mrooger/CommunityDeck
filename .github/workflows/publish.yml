@@ -45,7 +45,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   release:
-    if: false
     name: Publicar versão oficial
     needs: windows
     runs-on: ubuntu-latest

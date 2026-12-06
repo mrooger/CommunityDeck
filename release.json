@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
   "payload": "CommunityDeck-1.0.0.payload.zip",
-  "payloadSha256": "10d4ce44d7fa843593c3551ea9a80fa6922832f2fb5e4654f3bcc39bf727e5f0",
-  "payloadCommit": "5c9250b8bbc3e4843357cb57adca201f08f781af"
+  "payloadSha256": "35250ad04b4713c3087f9ef1e9dfb4a8871ac51a96d8e39f3714096e98ff7f22",
+  "payloadCommit": "539b13a2b637527d556b0ea699fd69741aaa3757"
 }
