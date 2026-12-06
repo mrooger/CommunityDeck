@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "modules": [
+    {
+      "id": "kick",
+      "version": "1.2.0",
+      "minDeckVersion": "1.0.0",
+      "file": "kick-1.2.0.zip",
+      "sha256": "353d4f8ccc44e7b11e36b1f83c78e54fd8eb021ee70afe00ad8915a32480c35c",
+      "size": 244
+    }
+  ]
+}

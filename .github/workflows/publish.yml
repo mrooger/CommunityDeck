@@ -1,0 +1,76 @@
+name: Publicar Community Deck
+on:
+  push:
+    branches: [main]
+    paths: [release.json, .github/workflows/publish.yml, .github/release/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: community-deck-release
+  cancel-in-progress: false
+jobs:
+  windows:
+    name: Verificar distribuição no Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ler versão aprovada
+        id: release
+        shell: pwsh
+        run: |
+          $r = Get-Content release.json -Raw | ConvertFrom-Json
+          "commit=$($r.payloadCommit)" >> $env:GITHUB_OUTPUT
+          "file=$($r.payload)" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.commit }}
+          path: protected-payload
+          persist-credentials: false
+      - name: Montar e verificar arquivos
+        shell: pwsh
+        run: python .github/release/assemble.py "protected-payload/${{ steps.release.outputs.file }}" dist
+      - name: Testar abertura e atualização
+        shell: pwsh
+        run: ./.github/release/smoke.ps1 -Directory dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: |
+            dist/Community-Deck-*-Windows-x64.zip
+            dist/community-deck-release.json
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    name: Publicar versão oficial
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: dist
+      - name: Publicar pacote validado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("release.json"))["version"])')
+          tag="v$version"
+          if gh release view "$tag" --json isDraft > release-state.json 2>/dev/null; then
+            python3 -c 'import json; assert json.load(open("release-state.json"))["isDraft"], "Esta versão já foi publicada; use uma nova versão."'
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Community Deck $version" --notes-file RELEASE-NOTES.md
+          fi
+          gh release upload "$tag" dist/Community-Deck-*-Windows-x64.zip dist/community-deck-release.json --clobber
+          gh release edit "$tag" --draft=false --latest
