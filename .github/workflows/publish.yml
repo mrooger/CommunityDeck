@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: community-deck-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   windows:
     name: Verificar distribuição no Windows
@@ -45,6 +45,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   release:
+    if: false
     name: Publicar versão oficial
     needs: windows
     runs-on: ubuntu-latest
